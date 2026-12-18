@@ -45,7 +45,7 @@ impl Namespace {
     }
 
     pub fn declare_from_str(name: &str, iri: &str) -> Self {
-        Self::declare(name, &Iri::new(iri).unwrap())
+        Self::declare(name, Iri::new(iri).unwrap())
     }
 
     /// Return an identifier based on the current namespace IRI and the given
