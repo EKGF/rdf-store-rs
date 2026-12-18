@@ -3,7 +3,13 @@ name: docs
 on:
   push:
     branches:
-      -  main
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: write
 
 env:
   RUST_BACKTRACE: 1
@@ -20,21 +26,30 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Install Rust
-        uses: actions-rs/toolchain@v1
-        with:
-          toolchain: nightly
-          profile: minimal
+      - name: Install Rust (rust-toolchain.toml)
+        run: |
+          rustup toolchain install || { echo "::error::rustup toolchain install failed"; exit 1; }
+          rustup show active-toolchain
+
+      - name: Clippy
+        run: cargo clippy --lib -- -D warnings
+
+      - name: Test (lib)
+        run: cargo test --lib
+
+      - name: Test (tests)
+        run: cargo test --tests
 
       - name: Create rustdoc
-        run: cargo +nightly doc --verbose --no-deps --lib --bins --workspace --document-private-items
+        run: cargo doc --verbose --no-deps --lib --bins --workspace --document-private-items
 
       - name: Deploy
+        if: github.event_name == 'push'
         uses: JamesIves/github-pages-deploy-action@v4.8.0
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           branch: gh-pages
-          folder: target/x86_64-apple-darwin/doc
+          folder: target/doc
           clean: true
           git-config-email: info@ekgf.org
           repository-name: EKGF/rdf-store-rs

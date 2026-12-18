@@ -54,11 +54,9 @@ impl Graph {
 
     pub fn as_iri_buf(&self) -> Result<iref::IriBuf, crate::RDFStoreError> {
         self.namespace
-            .with_local_name(self.local_name.as_str())
-            .map_err(crate::RDFStoreError::from)
-    }
+            .with_local_name(self.local_name.as_str())}
 
-    pub fn as_display_iri(&self) -> GraphDisplayIRI { GraphDisplayIRI { graph: self } }
+    pub fn as_display_iri(&self) -> GraphDisplayIRI<'_> { GraphDisplayIRI { graph: self } }
 
     pub fn as_c_string(&self) -> Result<CString, crate::RDFStoreError> {
         // Wrap the graph IRI into a Literal first so that it can convert it into a
@@ -68,7 +66,7 @@ impl Graph {
     }
 
     pub fn as_lexical_value(&self) -> Result<Literal, crate::RDFStoreError> {
-        Literal::from_iri(&self.as_iri_buf()?.as_iri())
+        Literal::from_iri(self.as_iri_buf()?.as_iri())
     }
 }
 

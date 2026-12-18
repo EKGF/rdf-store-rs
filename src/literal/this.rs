@@ -183,7 +183,7 @@ impl Clone for Literal {
     // noinspection RsUnreachableCode
     fn clone(&self) -> Self {
         if self.data_type.is_iri() {
-            if let Some(ref iri) = self.as_iri() {
+            if let Some(iri) = self.as_iri() {
                 Literal {
                     data_type:     self.data_type,
                     literal_value: LiteralValue::new_iri(iri),
@@ -475,7 +475,7 @@ impl Literal {
                 }
                 if let Ok(iri) = IriBuf::from_str(buffer) {
                     Ok(Some(Literal::new_iri_with_datatype(
-                        &iri.as_iri(),
+                        iri.as_iri(),
                         data_type,
                     )?))
                 } else if id_base_iri.is_some() {
@@ -737,14 +737,14 @@ impl Literal {
         id_base_iri: Option<&IriBuf>,
     ) -> Result<Self, RDFStoreError> {
         match IriBuf::from_str(iri_string) {
-            Ok(iri) => Self::new_iri_with_datatype(&iri.as_iri(), data_type),
+            Ok(iri) => Self::new_iri_with_datatype(iri.as_iri(), data_type),
             Err(error) => {
                 if let Ok(iri_ref) = IriRef::new(iri_string) {
                     if let Some(id_base_iri) = id_base_iri {
                         // If we passed a base IRI and the given IRI string is just an identifier,
                         // the stick the base IRI in front of it
                         if iri_ref.scheme().is_none() || iri_ref.authority().is_none() {
-                            return Self::from_iri(&iri_ref.resolved(id_base_iri).as_iri())
+                            return Self::from_iri(iri_ref.resolved(id_base_iri).as_iri())
                         }
                     }
                 }
@@ -755,7 +755,7 @@ impl Literal {
 
     pub fn new_iri_reference_from_str(iri: &str) -> Result<Self, RDFStoreError> {
         let iri = IriBuf::from_str(iri)?;
-        Self::new_iri_with_datatype(&iri.as_iri(), DataType::IriReference)
+        Self::new_iri_with_datatype(iri.as_iri(), DataType::IriReference)
     }
 
     pub fn new_iri_with_datatype(iri: &Iri, data_type: DataType) -> Result<Self, RDFStoreError> {
@@ -951,9 +951,9 @@ impl Literal {
         JsonLexVal(self)
     }
 
-    pub fn as_url_display(&self) -> LiteralUrlDisplay { LiteralUrlDisplay { literal: self } }
+    pub fn as_url_display(&self) -> LiteralUrlDisplay<'_> { LiteralUrlDisplay { literal: self } }
 
-    pub fn as_id_url_display<'a>(&'a self, id_base_iri: &'a IriBuf) -> LiteralIdUrlDisplay {
+    pub fn as_id_url_display<'a>(&'a self, id_base_iri: &'a IriBuf) -> LiteralIdUrlDisplay<'a> {
         LiteralIdUrlDisplay { literal: self, id_base_iri }
     }
 

@@ -22,7 +22,7 @@ impl Term {
     }
 
     pub fn new_iri_from_str(iri_str: &str) -> Result<Self, RDFStoreError> {
-        Term::new_iri(&Iri::new(iri_str)?)
+        Term::new_iri(Iri::new(iri_str)?)
     }
 
     pub fn new_str(str: &str) -> Result<Self, RDFStoreError> {
